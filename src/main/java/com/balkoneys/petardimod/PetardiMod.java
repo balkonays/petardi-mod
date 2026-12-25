@@ -21,15 +21,24 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 
 @Mod(modid = PetardiMod.MODID, name = PetardiMod.NAME, version = PetardiMod.VERSION)
-@Mod.EventBusSubscriber
+@Mod.EventBusSubscriber(modid = PetardiMod.MODID)
 public class PetardiMod {
     public static final String MODID = "petardimod";
     public static final String NAME = "Petardi Mod";
-    public static final String VERSION = "1.0";
+    public static final String VERSION = "1.1";
 
-    public static final Item KORSAR = new ItemPetarda("korsar", 60, 1.5F, false);
-    public static final Item DURYNDA = new ItemPetarda("durynda", 80, 3.2F, false);
-    public static final Item DEBILKA = new ItemPetarda("debilka", 0, 1.2F, true);
+    // Отдельная вкладка в креативе
+    public static final CreativeTabs PETARDI_TAB = new CreativeTabs("petardi_tab") {
+        @Override
+        public ItemStack getTabIconItem() {
+            return new ItemStack(KORSAR);
+        }
+    };
+
+    // Параметры: (имя, задержка_в_тиках, сила_взрыва, громкость, высота_тона, взрыв_при_ударе)
+    public static final Item DEBILKA = new ItemPetarda("debilka", 0, 0.8F, 0.7F, 1.8F, true);
+    public static final Item KORSAR = new ItemPetarda("korsar", 60, 1.5F, 1.5F, 1.2F, false);
+    public static final Item DURYNDA = new ItemPetarda("durynda", 80, 3.2F, 4.0F, 0.7F, false);
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
@@ -38,15 +47,15 @@ public class PetardiMod {
 
     @SubscribeEvent
     public static void registerItems(RegistryEvent.Register<Item> event) {
-        event.getRegistry().registerAll(KORSAR, DURYNDA, DEBILKA);
+        event.getRegistry().registerAll(DEBILKA, KORSAR, DURYNDA);
     }
 
     @SideOnly(Side.CLIENT)
     @SubscribeEvent
     public static void registerModels(ModelRegistryEvent event) {
+        registerModel(DEBILKA);
         registerModel(KORSAR);
         registerModel(DURYNDA);
-        registerModel(DEBILKA);
     }
 
     @SideOnly(Side.CLIENT)
@@ -57,14 +66,18 @@ public class PetardiMod {
     public static class ItemPetarda extends Item {
         private final int fuse;
         private final float power;
+        private final float volume;
+        private final float pitch;
         private final boolean impact;
 
-        public ItemPetarda(String name, int fuse, float power, boolean impact) {
+        public ItemPetarda(String name, int fuse, float power, float volume, float pitch, boolean impact) {
             setUnlocalizedName(MODID + "." + name);
             setRegistryName(name);
-            setCreativeTab(CreativeTabs.COMBAT);
+            setCreativeTab(PETARDI_TAB);
             this.fuse = fuse;
             this.power = power;
+            this.volume = volume;
+            this.pitch = pitch;
             this.impact = impact;
         }
 
@@ -76,7 +89,7 @@ public class PetardiMod {
             }
             world.playSound(null, player.posX, player.posY, player.posZ, SoundEvents.ENTITY_SNOWBALL_THROW, SoundCategory.NEUTRAL, 0.5F, 0.4F / (itemRand.nextFloat() * 0.4F + 0.8F));
             if (!world.isRemote) {
-                EntityPetarda entity = new EntityPetarda(world, player, fuse, power, impact);
+                EntityPetarda entity = new EntityPetarda(world, player, fuse, power, volume, pitch, impact);
                 entity.shoot(player, player.rotationPitch, player.rotationYaw, 0.0F, 1.2F, 1.0F);
                 world.spawnEntity(entity);
             }
@@ -87,14 +100,18 @@ public class PetardiMod {
     public static class EntityPetarda extends EntityThrowable {
         private int fuse = 60;
         private float power = 1.5F;
+        private float volume = 1.5F;
+        private float pitch = 1.0F;
         private boolean impact = false;
 
         public EntityPetarda(World world) { super(world); }
 
-        public EntityPetarda(World world, EntityPlayer thrower, int fuse, float power, boolean impact) {
+        public EntityPetarda(World world, EntityPlayer thrower, int fuse, float power, float volume, float pitch, boolean impact) {
             super(world, thrower);
             this.fuse = fuse;
             this.power = power;
+            this.volume = volume;
+            this.pitch = pitch;
             this.impact = impact;
         }
 
@@ -105,10 +122,8 @@ public class PetardiMod {
                 world.spawnParticle(EnumParticleTypes.SMOKE_NORMAL, posX, posY + 0.2, posZ, 0, 0.05, 0);
                 world.spawnParticle(EnumParticleTypes.FLAME, posX, posY + 0.2, posZ, 0, 0.02, 0);
             }
-            if (!impact) {
-                if (fuse-- <= 0) {
-                    explode();
-                }
+            if (!impact && fuse-- <= 0) {
+                explode();
             }
         }
 
@@ -125,7 +140,10 @@ public class PetardiMod {
 
         private void explode() {
             if (!world.isRemote) {
-                world.createExplosion(this, posX, posY, posZ, power, false);
+                // Визуал и урон без разрушения блоков
+                world.newExplosion(this, posX, posY, posZ, power, false, false);
+                // Свой звук с нужной громкостью и тоном
+                world.playSound(null, posX, posY, posZ, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, volume, pitch);
                 setDead();
             }
         }
