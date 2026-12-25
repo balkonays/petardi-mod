@@ -1,0 +1,10 @@
+[
+{
+  "modid": "petardimod",
+  "name": "Petardi Mod",
+  "description": "Мод на петарды Корсар, Дурында и Дебилка для 1.12.2",
+  "version": "1.0",
+  "mcversion": "1.12.2",
+  "authorList": ["balkoneys"]
+}
+]
