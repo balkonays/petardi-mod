@@ -21,13 +21,12 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 
 @Mod(modid = PetardiMod.MODID, name = PetardiMod.NAME, version = PetardiMod.VERSION)
-@Mod.EventBusSubscriber modid = PetardiMod.MODID
+@Mod.EventBusSubscriber
 public class PetardiMod {
     public static final String MODID = "petardimod";
     public static final String NAME = "Petardi Mod";
-    public static final String VERSION = "1.1";
+    public static final String VERSION = "1.2";
 
-    // Отдельная вкладка в креативе
     public static final CreativeTabs PETARDI_TAB = new CreativeTabs("petardi_tab") {
         @Override
         public ItemStack getTabIconItem() {
@@ -35,7 +34,6 @@ public class PetardiMod {
         }
     };
 
-    // Параметры: (имя, задержка_в_тиках, сила_взрыва, громкость, высота_тона, взрыв_при_ударе)
     public static final Item DEBILKA = new ItemPetarda("debilka", 0, 0.8F, 0.7F, 1.8F, true);
     public static final Item KORSAR = new ItemPetarda("korsar", 60, 1.5F, 1.5F, 1.2F, false);
     public static final Item DURYNDA = new ItemPetarda("durynda", 80, 3.2F, 4.0F, 0.7F, false);
@@ -140,9 +138,7 @@ public class PetardiMod {
 
         private void explode() {
             if (!world.isRemote) {
-                // Визуал и урон без разрушения блоков
                 world.newExplosion(this, posX, posY, posZ, power, false, false);
-                // Свой звук с нужной громкостью и тоном
                 world.playSound(null, posX, posY, posZ, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, volume, pitch);
                 setDead();
             }
