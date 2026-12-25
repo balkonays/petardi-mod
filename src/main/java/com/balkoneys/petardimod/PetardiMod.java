@@ -21,7 +21,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 
 @Mod(modid = PetardiMod.MODID, name = PetardiMod.NAME, version = PetardiMod.VERSION)
-@Mod.EventBusSubscriber(modid = PetardiMod.MODID)
+@Mod.EventBusSubscriber modid = PetardiMod.MODID
 public class PetardiMod {
     public static final String MODID = "petardimod";
     public static final String NAME = "Petardi Mod";
